@@ -1,0 +1,8 @@
+So for starters level00 its just simple logic,
+were faced with the assignment log into the flag00 user
+using common sense we look up the user flag00 using (find) and the 
+files linked to the account, using: find / -user flag00 2>/dev/null
+not only we find the files linked to the flag00 user but we filter 
+errors/undesirable results. we find 2 files: /usr/sbin/john & /rofs/usr/sbin/john
+if we read either we will find the password to the user "cdiiddwpgswtgt" but encrypted.
+We just use a decrypter and use the Affine method to find the password "nottoohardhere"

@@ -1,0 +1,38 @@
+For Level09 we're once again looking at 2 files a binary named level09 and a file named token
+attempting to cat 'token' will only return encrypted gibberish, if we then run: "./level09 token"
+it will return "tpmhr". Furthermore, attempting to pass other values to "./level09" will give us
+more insight. Testing with "./level09 abcdefg" will return "acegikm", testing "123456789" will
+return "13579;=?A" and finally testing "1" will return "1", "11" > "12", "111" > "123", "1111" > "1234"
+you get the gist of it, basically this binary decrypts the info passed onto it based on ascii characters
+and their position, we can deduce that if we use the ascii code of the character passed and add to it the
+position we will get our desired value. Taking this into account we can make a simple c program that reads
+as follows:
+int main(int argc, char **argv)
+{
+    int i;
+    i = 0;
+    char *str;
+    if(argc != 2)
+    {
+        printf("Wrong number of args (2)\n")
+        return 1;
+    }
+    str = argv[1];
+    while(*str)
+    {
+        printf("%c", *str - i);
+        i++;
+        str++;
+    }
+    printf("\n");
+    return 0;
+}
+
+Now the anoying part begins, since we cant create .c files and write in them easily we are forced to do this in owr
+local pc, once the .c file is done we can now send it to /tmp in our SnowCrash VM using scp,
+instead of downloading were sending like this:
+"scp -P 2222 /home/test/42Cursus/SnowCrash/level09/lvl09.c level09@localhost:/tmp/"
+now we need to compile but for some reason its only possible from the /tmp file
+we must cd /tmp before using gcc "gcc /tmp/lvl09.c -o decode", then we can just launch "/tmp/decode $(cat token)"
+and the password for the flag09 user will appear, then after logging into it we just do getflag and get
+our password for level10 if we desire to continue.

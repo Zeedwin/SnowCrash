@@ -1,0 +1,55 @@
+In Level08 we find 2 files level08 and token, if we try running: "./level08 token"
+we recieve: "You may not access 'token'", after decompiling level08
+we are faced with the following main:
+
+/* WARNING: Unknown calling convention */
+
+int main(int argc,char **argv,char **envp)
+
+{
+  char *pcVar1;
+  int __fd;
+  size_t __n;
+  ssize_t sVar2;
+  int in_GS_OFFSET;
+  undefined4 *in_stack_00000008;
+  int fd;
+  int rc;
+  char buf [1024];
+  undefined1 local_414 [1024];
+  int local_14;
+  
+  local_14 = *(int *)(in_GS_OFFSET + 0x14);
+  if (argc == 1) {
+    printf("%s [file to read]\n",*in_stack_00000008);
+                    /* WARNING: Subroutine does not return */
+    exit(1);
+  }
+  pcVar1 = strstr((char *)in_stack_00000008[1],"token");
+  if (pcVar1 != (char *)0x0) {
+    printf("You may not access \'%s\'\n",in_stack_00000008[1]);
+                    /* WARNING: Subroutine does not return */
+    exit(1);
+  }
+  __fd = open((char *)in_stack_00000008[1],0);
+  if (__fd == -1) {
+    err(1,"Unable to open %s",in_stack_00000008[1]);
+  }
+  __n = read(__fd,local_414,0x400);
+  if (__n == 0xffffffff) {
+    err(1,"Unable to read fd %d",__fd);
+  }
+  sVar2 = write(1,local_414,__n);
+  if (local_14 != *(int *)(in_GS_OFFSET + 0x14)) {
+                    /* WARNING: Subroutine does not return */
+    __stack_chk_fail();
+  }
+
+One thing stands out in this code, the strstr comparison checking if the argument passed
+matches the string "token" and in that case it displays exactly what we get when launching
+"./level08 token", to prevent this we need to change the name of the file that's passed as
+an argument but mkdir will not cut it, since we have no perms to change token.
+What we need to do is create a symbolic link with a file that we will store in /tmp and rename
+acordingly: "ln -s /home/user/level08/token /tmp/flag".
+That way if we launch this file the name wont match with 'token', getting our
+password to access flag08 and then there we will use getflag to get our level09 password.

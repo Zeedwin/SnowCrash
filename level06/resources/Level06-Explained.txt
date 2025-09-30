@@ -1,0 +1,28 @@
+Level06 provides us 2 files in our home directory: "level06 & level06.php" the first one
+being a executable and the other php code, if we atempt launching the exec we will get
+the following output: PHP Warning:  file_get_contents(): Filename cannot be empty in /home/user/level06/level06.php on line 4
+form this we understand the executable is based of the php code in the file named level06.php
+when we read it we get the following:
+#!/usr/bin/php
+<?php
+function y($m) { $m = preg_replace("/\./", " x ", $m); $m = preg_replace("/@/", " y", $m); return $m; }
+function x($y, $z) { $a = file_get_contents($y); $a = preg_replace("/(\[x (.*)\])/e", "y(\"\\2\")", $a); $a = preg_replace("/\[/", "(", $a); $a = preg_replace("/\]/", ")", $a); return $a; }
+$r = x($argv[1], $argv[2]); print $r;
+?>
+A bunch of php nonsense as usual, we can determine the program is expecting a file as a parameter and does a sort of
+filtering using Regex, the gist of it is that there are two functions both parse data and print returning values.
+the 'x' function is the one that will be exploited, preg_replace() will look for patterns containing ([x...]) it will
+replace ( by [ and ] by ) once it does that it prints the result to the stdout. 
+
+Using php -v we can determine our machine runs pho version 5.3.10, when we run the code in our local computer: "php ./test.php level06.c" 
+we get the following error: 
+PHP Warning:  Undefined array key 2 in /home/test/test.php on line 5
+PHP Warning:  preg_replace(): The /e modifier is no longer supported, use preg_replace_callback instead in /home/test/test.php on line 4
+
+We see that '/e' is no longer supported; Reading the php documentation we see that /e would transform any replacements into php code
+then that code would be executed in the same function, we want to execute getflag here, but to do this 
+we need a way to launch bash code in php.
+
+Doing some digging we can find that for php to accept our bash syntax we need to add a syntax "${`bash code`}"
+so we can try this out by attempting to run getflag through the php code using the parsing required by preg_replace
+in our cmd. echo '[x ${`getflag`}]' > tmp/flag

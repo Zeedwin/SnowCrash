@@ -1,0 +1,37 @@
+Level07 has to be the easiest one of the bunch, for starters were faced with an executable
+named level07 we can executed and we will get "level07" printed to the stdout,
+if we use gdb or ghidra we can decompile it and see what the code looks like,
+if you want to use ghidra you'll have to download the file into your own pc by using the scp
+command like this: "scp -P 2222 level07@localhost:/home/user/level07/level07 ."
+then using a decompilerwe can analize the code: 
+
+/* WARNING: Unknown calling convention */
+
+int main(int argc,char **argv,char **envp)
+
+{
+  char *pcVar1;
+  int iVar2;
+  char *buffer;
+  gid_t gid;
+  uid_t uid;
+  char *local_1c;
+  __gid_t local_18;
+  __uid_t local_14;
+  
+  local_18 = getegid();
+  local_14 = geteuid();
+  setresgid(local_18,local_18,local_18);
+  setresuid(local_14,local_14,local_14);
+  local_1c = (char *)0x0;
+  pcVar1 = getenv("LOGNAME");
+  asprintf(&local_1c,"/bin/echo %s ",pcVar1);
+  iVar2 = system(local_1c);
+  return iVar2;
+}
+
+Here we see 2 important things, first is that we again like in level04 can manipulate a string on the 
+env to influence the program. And second, that echo is being executed in a unsafe way since by modifying 
+the LOGNAME var in env that displays LOGNAME=level07 we can basically inject code into echo so it runs
+getenv before even doing the echo, just by doing export LOGNAME=$'(getflag)' and running level07
+echo will prioritize executing getenv and we will have our password since level07 has superuser rights.

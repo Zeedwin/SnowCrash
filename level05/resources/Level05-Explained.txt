@@ -1,0 +1,26 @@
+Level05 starts with no apparent file or exploit out the gate,
+so we go back to our first methods and check if we can find any
+files associated with the flag05 account, using the method we used on level00:
+"find / -user flag05 2>/dev/null" we get "/usr/sbin/openarenaserver & 
+/rofs/usr/sbin/openarenaserver" we have permissions to read the first one:
+#!/bin/sh
+
+for i in /opt/openarenaserver/* ; do
+	(ulimit -t 5; bash -x "$i")
+	rm -f "$i"
+done
+we can see its a script that runs anything in /opt/openarenaserver for 5 seconds
+before deleting it, knowing this our goal is creating a script and sending it to that
+directory so it runs the getflag exec. doing the: "echo -e '#!/bin/bash\ngetflag' > /opt/openarenaserver/run"
+method is a good guess but when we try running the /usr/sbin/openarenaserver we dont have 
+perms, so something else is able to run this script, the script does run and our file gets deleted
+which means it executes but were not getting the stdout for it because we're not user level05.
+we discover using: find / -name level05 2> /dev/null a file named level05 
+that reads: "*/2 * * * * su -c "sh /usr/sbin/openarenaserver" - flag05" this is a blatant
+crontab, a process that runs on the background, it basically states that every 2 minutes
+it will run the /usr/sbin/openarenaserver script this is why our script does not have
+time to execute, also as a bonus so we will use a simple workaround, we will run our script
+this way: "echo -e 'getflag > /tmp/flag' > /opt/openarenaserver/run", which will ensure not
+only that our script runs but that the stdout is properly sent to a file we have access to in /tmp.
+Now we wait for the crontab to launch the script and when we cat /tmp/flag we should have our password.
+

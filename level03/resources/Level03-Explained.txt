@@ -1,0 +1,11 @@
+For level03 we are faced with a super user executable, meaning it has the execution
+rights that allow him to acces and run root executables, the program in question 'level03'
+after reading it with a decompiler such as gdb or ghidra will reveal a fatal exploit
+we can see a string that calls system and atempts to call echo in an insecure way
+instead of calling it with the full path, it simply calls env which is dangerous since, if
+the path to echo is manipulated in any way it could end up executing something else.
+
+We will use this weakness to execute getflag, creating a simple script: 
+"echo -e '#!/bin/bash\ngeflag' > /tmp/echo" this will allow us to change the path to echo: 
+"export PATH=/tmp:$PATH" and make it belive our fake file on /tmp is the real one,
+executing our script and reavealing the password.

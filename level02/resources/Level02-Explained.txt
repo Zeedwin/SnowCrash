@@ -1,0 +1,13 @@
+In level02 we find a file named "level02.pcap" if we ls
+pcap stands for Packet CAPture wich is a file created by tools
+like tcp or udp that monitor network packets/activity, we will
+exploit this file using Wireshark a tool that monitors the package
+info and disects it into blocks of readable information, using the
+Search option we will look for the keyword "Password" and will find
+a packet containing what were looking for, right clicking and following 
+the packet  through the TCP Stream, we will find out the string containing
+the password reads "ft_wandr...NDRel.L0L" but the dots just represent 
+non-printable data, if we switch to the Hex Dump mode, we can see the 
+correlation between the users inputs in hex and the string, the dots are
+actually "Delete" inputs knowing this we can apply those to the string we
+found and get the final password "ft_waNDReL0L"

@@ -1,0 +1,6 @@
+For level01 we will dig into the root of the current user and search on /etc/passwd
+we will find a lot of data even data naming future levels, but we're interested
+on flag01, so we will take the snippet of string: 42hDRfypTqqnw
+we discover that its encrypted using DES encrytion and we use the program John The Ripper
+to decode it. We store our string into a file named psswd and using the command john --show psswd
+we get the following: ?:abcdefg wich is  the password cracked.
